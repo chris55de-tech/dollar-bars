@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>INANNA Dollar Bars | $1.00 Standardized Optimism Vaults</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --card: #141923;
+    --card-border: #232b3a;
+    --accent: #ff6b00;
+    --accent-hover: #ff852b;
+    --gold: #f5b942;
+    --text: #f3f5f8;
+    --muted: #9aa4b5;
+    --success: #22c55e;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding: 16px 14px 48px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  header {
+    text-align: center;
+    padding: 12px 0 18px;
+    border-bottom: 1px solid var(--card-border);
+    margin-bottom: 16px;
+  }
+  .badge-pill {
+    display: inline-block;
+    background: rgba(255, 107, 0, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(255, 107, 0, 0.35);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 460px;
+    margin: 0 auto 14px;
+  }
+  .wallet-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-connect {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    max-width: 280px;
+  }
+  .btn-connect.connected {
+    background: #1b2432;
+    border: 1px solid var(--success);
+    color: var(--success);
+  }
+  .status-banner {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    min-height: 18px;
+  }
+  .rules-box {
+    background: rgba(245, 185, 66, 0.08);
+    border: 1px solid rgba(245, 185, 66, 0.25);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #e6d5b8;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .ticker {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+  .asset-name {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .top-links {
+    display: flex;
+    gap: 6px;
+  }
+  .mini-btn {
+    background: #1e2636;
+    color: var(--text);
+    border: 1px solid #2e384d;
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .preset-btn {
+    background: #1c2331;
+    border: 1px solid #2b3548;
+    color: var(--text);
+    border-radius: 8px;
+    padding: 7px 0;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .preset-btn.active {
+    background: rgba(255, 107, 0, 0.2);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .stepper-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0f131c;
+    border: 1px solid #252e40;
+    border-radius: 10px;
+    padding: 6px 10px;
+    margin-bottom: 10px;
+  }
+  .step-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid #2e384d;
+    background: #1c2331;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .amount-display {
+    text-align: center;
+  }
+  .amount-usd {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .amount-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .mint-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .mint-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .card-msg {
+    font-size: 12px;
+    margin-top: 8px;
+    min-height: 16px;
+    word-break: break-word;
+  }
+  .ok { color: var(--success); }
+  .err { color: var(--danger); }
+  .info { color: var(--gold); }
+  footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge-pill">Optimism Mainnet • Whole $1.00 Units</div>
+  <h1>INANNA Dollar Bars</h1>
+  <p class="subtitle">Standardized $1.00 non-custodial Chamber vaults. Whole-dollar USDC increments only ($1, $2, $5, $10+).</p>
+  <div class="wallet-bar">
+    <button id="connectBtn" class="btn-connect" onclick="connectWallet()">Connect Wallet</button>
+    <div id="globalStatus" class="status-banner">Connect wallet on Optimism to mint $1.00 bars</div>
+  </div>
+</header>
+
+<div class="rules-box">
+  <span><strong>1 Bar = $1.00 USDC</strong> (Whole integers only)</span>
+  <span>Entry: <strong>0.50%</strong> • Exit: <strong>1.00%</strong> • Mgmt: <strong>0%</strong></span>
+</div>
+
+<div id="vaultGrid" class="grid"></div>
+
+<footer>
+  Non-custodial Chamber smart contracts on Optimism (Chain ID 10).<br>
+  USDC Contract: 0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85
+</footer>
+
+<script>
+const OP_CHAIN_ID = "0xa";
+const USDC_ADDRESS = "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85";
+
+const VAULTS = [
+  { ticker: "IN/OP", name: "INANNA OP Bar (Optimism)", address: "0xc37255763d55818e8ce6af9c0563e707b3d6bb88" },
+  { ticker: "OP/WBTC", name: "INANNA WBTC Bar (Bitcoin)", address: "0xe842edebe8380ee292180ea19a825b6d77e6f74b" },
+  { ticker: "IN/WETH", name: "INANNA ETH Bar (Ethereum)", address: "0x1f1a2de67e78ec1c65fc80d7550aeb9de30d3773" },
+  { ticker: "IN/LINK", name: "INANNA LINK Bar (Chainlink)", address: "0xa8a1b449475f9930282114271af749c2e9f80f61" },
+  { ticker: "IN/UNI", name: "INANNA UNI Bar (Uniswap)", address: "0xda116f49b1004d8173bd714085255050be597a8e" },
+  { ticker: "IN/DHT", name: "INANNA DHT Bar (dHEDGE)", address: "0x27a9e9b7697a02e20ff26dcae81abaadc746def7" }
+];
+
+const amounts = [1, 1, 1, 1, 1, 1];
+let userAccount = null;
+
+function padHex(hex, bytes = 32) {
+  return hex.replace(/^0x/, "").padStart(bytes * 2, "0");
+}
+
+function encodeUint(valBigInt) {
+  return valBigInt.toString(16).padStart(64, "0");
+}
+
+function renderCards() {
+  const grid = document.getElementById("vaultGrid");
+  grid.innerHTML = VAULTS.map((v, i) => {
+    const amt = amounts[i];
+    const estShares = (amt * 0.995).toFixed(3);
+    return `
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <div class="ticker">${v.ticker}</div>
+            <div class="asset-name">${v.name}</div>
+          </div>
+          <div class="top-links">
+            <button class="mini-btn" onclick="watchToken(${i})">+ Wallet</button>
+            <a class="mini-btn" href="https://chamberfi.com/vault/${v.address}" target="_blank" rel="noopener">Chamber ↗</a>
+          </div>
+        </div>
+        <div class="presets">
+          ${[1, 5, 10, 25].map(p => `
+            <button class="preset-btn ${amt === p ? 'active' : ''}" onclick="setAmt(${i}, ${p})">$${p}</button>
+          `).join("")}
+        </div>
+        <div class="stepper-row">
+          <button class="step-btn" onclick="stepAmt(${i}, -1)">−</button>
+          <div class="amount-display">
+            <div class="amount-usd">$${amt}.00 USDC</div>
+            <div class="amount-sub">${amt} Bar${amt > 1 ? 's' : ''} • Est. ~${estShares} shares</div>
+          </div>
+          <button class="step-btn" onclick="stepAmt(${i}, 1)">+</button>
+        </div>
+        <button id="mintBtn-${i}" class="mint-btn" onclick="mintBar(${i})">Mint $${amt}.00 ${v.ticker}</button>
+        <div id="msg-${i}" class="card-msg"></div>
+      </div>
+    `;
+  }).join("");
+}
+
+function setAmt(idx, val) {
+  amounts[idx] = Math.max(1, Math.floor(Number(val)));
+  renderCards();
+}
+
+function stepAmt(idx, delta) {
+  amounts[idx] = Math.max(1, Math.floor(amounts[idx] + delta));
+  renderCards();
+}
+
+function setMsg(idx, text, cls) {
+  const el = document.getElementById(`msg-${idx}`);
+  if (el) {
+    el.className = `card-msg ${cls}`;
+    el.textContent = text;
+  }
+}
+
+async function ensureOptimism() {
+  if (!window.ethereum) throw new Error("No Web3 wallet detected. Open inside your wallet DApp browser.");
+  const chainId = await window.ethereum.request({ method: "eth_chainId" });
+  if (chainId !== OP_CHAIN_ID) {
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: OP_CHAIN_ID }]
+      });
+    } catch (e) {
+      throw new Error("Please switch your wallet network to Optimism Mainnet.");
+    }
+  }
+}
+
+async function connectWallet() {
+  try {
+    await ensureOptimism();
+    const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+    userAccount = accounts[0];
+    const btn = document.getElementById("connectBtn");
+    btn.textContent = `Connected: ${userAccount.slice(0, 6)}...${userAccount.slice(-4)}`;
+    btn.classList.add("connected");
+    document.getElementById("globalStatus").textContent = "Optimism Connected • Whole-dollar USDC minting active";
+  } catch (err) {
+    document.getElementById("globalStatus").textContent = err.message || "Connection failed";
+  }
+}
+
+async function watchToken(idx) {
+  try {
+    await ensureOptimism();
+    const v = VAULTS[idx];
+    const cleanSymbol = v.ticker.replace(/[^A-Za-z0-9]/g, "").slice(0, 11);
+    await window.ethereum.request({
+      method: "wallet_watchAsset",
+      params: {
+        type: "ERC20",
+        options: {
+          address: v.address,
+          symbol: cleanSymbol,
+          decimals: 18
+        }
+      }
+    });
+    setMsg(idx, `${v.ticker} token added to wallet list.`, "ok");
+  } catch (err) {
+    setMsg(idx, err.message || "Could not add token.", "err");
+  }
+}
+
+async function waitForTx(txHash) {
+  for (let attempt = 0; attempt < 45; attempt++) {
+    const receipt = await window.ethereum.request({
+      method: "eth_getTransactionReceipt",
+      params: [txHash]
+    });
+    if (receipt) {
+      if (receipt.status === "0x1") return receipt;
+      throw new Error("Transaction reverted on-chain.");
+    }
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  throw new Error("Confirmation timed out. Check your wallet activity.");
+}
+
+async function getComptrollerAddress(vaultAddress) {
+  // getAccessor() selector = 0x0f81398e
+  const res = await window.ethereum.request({
+    method: "eth_call",
+    params: [{ to: vaultAddress, data: "0x0f81398e" }, "latest"]
+  });
+  if (!res || res === "0x" || res.length < 66) {
+    throw new Error("Could not read vault Comptroller via getAccessor().");
+  }
+  return "0x" + res.slice(-40);
+}
+
+async function getAllowance(owner, spender) {
+  // allowance(address,address) selector = 0xdd62ed3e
+  const data = "0xdd62ed3e" + padHex(owner) + padHex(spender);
+  const res = await window.ethereum.request({
+    method: "eth_call",
+    params: [{ to: USDC_ADDRESS, data }, "latest"]
+  });
+  return BigInt(res || "0x0");
+}
+
+async function mintBar(idx) {
+  const btn = document.getElementById(`mintBtn-${idx}`);
+  try {
+    btn.disabled = true;
+    if (!userAccount) await connectWallet();
+    await ensureOptimism();
+
+    const v = VAULTS[idx];
+    const wholeDollars = Math.max(1, Math.floor(amounts[idx]));
+    const usdcUnits = BigInt(wholeDollars) * 1000000n; // 6 decimals
+
+    setMsg(idx, "1/3 Locating vault Comptroller...", "info");
+    const comptroller = await getComptrollerAddress(v.address);
+
+    const currentAllowance = await getAllowance(userAccount, comptroller);
+    if (currentAllowance < usdcUnits) {
+      setMsg(idx, `2/3 Approving $${wholeDollars}.00 USDC in wallet...`, "info");
+      // approve(address,uint256) selector = 0x095ea7b3
+      const approveData = "0x095ea7b3" + padHex(comptroller) + encodeUint(usdcUnits);
+      const approveTx = await window.ethereum.request({
+        method: "eth_sendTransaction",
+        params: [{
+          from: userAccount,
+          to: USDC_ADDRESS,
+          data: approveData
+        }]
+      });
+      setMsg(idx, "Waiting for USDC approval confirmation...", "info");
+      await waitForTx(approveTx);
+    }
+
+    setMsg(idx, `3/3 Minting $${wholeDollars}.00 ${v.ticker} via buyShares...`, "info");
+    // buyShares(uint256 _investmentAmount, uint256 _minSharesQuantity) selector = 0xf4168437
+    const buyData = "0xf4168437" + encodeUint(usdcUnits) + encodeUint(1n);
+    const mintTx = await window.ethereum.request({
+      method: "eth_sendTransaction",
+      params: [{
+        from: userAccount,
+        to: comptroller,
+        data: buyData
+      }]
+    });
+
+    setMsg(idx, "Confirming mint on Optimism...", "info");
+    await waitForTx(mintTx);
+    setMsg(idx, `Success! Minted $${wholeDollars}.00 of ${v.ticker}.`, "ok");
+  } catch (err) {
+    setMsg(idx, err.message || "Mint canceled or failed.", "err");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+renderCards();
+</script>
+</body>
+</html>
