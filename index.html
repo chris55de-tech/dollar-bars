@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INANNA Dollar Bars ($1.00 Units)</title>
+<style>
+body{margin:0;background:#0d1117;color:#f0f6fc;font-family:-apple-system,system-ui,sans-serif;padding:16px}
+.wrap{max-width:520px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:20px;margin:0;color:#ffa657}
+.sub{font-size:12px;color:#8b949e;margin:2px 0 0}
+button{border:0;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px}
+.conn{background:#ea580c;color:#fff;padding:10px 14px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.sym{font-size:17px;font-weight:800}
+.tag{font-size:11px;background:#21262d;color:#ffa657;padding:3px 8px;border-radius:99px}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.pbtn{background:#21262d;color:#c9d1d9;padding:8px 0;border:1px solid #30363d}
+.pbtn.act{background:#ea580c;color:#fff;border-color:#ea580c}
+.step{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sbtn{background:#21262d;color:#fff;width:38px;height:38px;font-size:18px}
+.amt{flex:1;text-align:center;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px;font-weight:700}
+.acts{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px}
+.mint{background:#238636;color:#fff;padding:11px}
+.sec{background:#21262d;color:#c9d1d9;padding:11px;font-size:12px;text-decoration:none;text-align:center;border-radius:10px;display:flex;align-items:center;justify-content:center}
+#st{font-size:12px;color:#ffa657;margin-bottom:10px;min-height:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>INANNA Dollar Bars</h1><div class="sub">Optimism • Whole $1.00 (1 USDC) Increments Only</div></div>
+    <button class="conn" id="cbtn" onclick="conn()">Connect</button>
+  </div>
+  <div id="st">Tap Connect in your wallet browser to mint $1.00 bars.</div>
+  <div id="list"></div>
+</div>
+<script src="https://cloudflare.com"></script>
+<script>
+const USDC="0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85";
+const BARS=[
+  {s:"IN/OP",n:"Optimism Bar",a:"0xc37255763d55818e8ce6af9c0563e707b3d6bb88"},
+  {s:"OP/WBTC",n:"Bitcoin Bar",a:"0xe842edebe8380ee292180ea19a825b6d77e6f74b"},
+  {s:"IN/WETH",n:"Ethereum Bar",a:"0x1f1a2de67e78ec1c65fc80d7550aeb9de30d3773"},
+  {s:"IN/LINK",n:"Chainlink Bar",a:"0xa8a1b449475f9930282114271af749c2e9f80f61"},
+  {s:"IN/UNI",n:"Uniswap Bar",a:"0xda116f49b1004d8173bd714085255050be597a8e"},
+  {s:"IN/DHT",n:"dHEDGE Bar",a:"0x27a9e9b7697a02e20ff26dcae81abaadc746def7"}
+];
+const qty=[1,1,1,1,1,1];
+let prov,signer,user;
+const msg=t=>document.getElementById("st").textContent=t;
+function render(){
+  document.getElementById("list").innerHTML=BARS.map((b,i)=>`
+  <div class="card">
+    <div class="row"><span class="sym">${b.s} <small style="color:#8b949e;font-weight:400">${b.n}</small></span><span class="tag">$1.00 / Unit</span></div>
+    <div class="presets">${[1,5,10,25].map(v=>`<button class="pbtn ${qty[i]===v?'act':''}" onclick="setQ(${i},${v})">$${v}</button>`).join("")}</div>
+    <div class="step">
+      <button class="sbtn" onclick="setQ(${i},Math.max(1,qty[${i}]-1))">-</button>
+      <div class="amt">${qty[i]} Bar${qty[i]>1?'s':''} = $${qty[i]}.00 USDC</div>
+      <button class="sbtn" onclick="setQ(${i},qty[${i}]+1)">+</button>
+    </div>
+    <div class="acts">
+      <button class="mint" onclick="mint(${i})">Mint $${qty[i]}.00</button>
+      <button class="sec" onclick="watch(${i})">+ Wallet</button>
+      <a class="sec" href="https://chamberfi.com{b.a}" target="_blank">Chamber ↗</a>
+    </div>
+  </div>`).join("");
+}
+function setQ(i,v){qty[i]=Math.max(1,Math.floor(v));render();}
+async function conn(){
+  if(!window.ethereum)return msg("Open this link inside your Web3 wallet browser.");
+  prov=new ethers.BrowserProvider(window.ethereum);
+  await prov.send("eth_requestAccounts",[]);
+  const net=await prov.getNetwork();
+  if(net.chainId!==10n){
+    try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0xa"}]});}
+    catch(e){return msg("Please switch wallet network to Optimism.");}
+    prov=new ethers.BrowserProvider(window.ethereum);
+  }
+  signer=await prov.getSigner();user=await signer.getAddress();
+  document.getElementById("cbtn").textContent=user.slice(0,6)+"..."+user.slice(-4);
+  msg("Connected on Optimism. Select whole-dollar bars to mint.");
+}
+async function mint(i){
+  try{
+    if(!signer)await conn();
+    if(!signer)return;
+    const b=BARS[i],amt=BigInt(qty[i])*1000000n;
+    msg("Reading Chamber vault controller...");
+    const v=new ethers.Contract(b.a,["function getAccessor() view returns (address)"],prov);
+    const comp=await v.getAccessor();
+    const u=new ethers.Contract(USDC,["function allowance(address,address) view returns (uint256)","function approve(address,uint256) returns (bool)"],signer);
+    if((await u.allowance(user,comp))<amt){
+      msg("Step 1/2: Approve $"+qty[i]+".00 USDC in wallet...");
+      const tx1=await u.approve(comp,amt);await tx1.wait();
+    }
+    msg("Step 2/2: Confirm Mint $"+qty[i]+".00 "+b.s+" in wallet...");
+    const c=new ethers.Contract(comp,["function buyShares(uint256,uint256) returns (uint256)"],signer);
+    const tx2=await c.buyShares(amt,1n);await tx2.wait();
+    msg("Success! Minted "+qty[i]+" "+b.s+" ($"+qty[i]+".00).");
+  }catch(e){msg("Cancelled or error: "+(e.shortMessage||e.message));}
+}
+async function watch(i){
+  if(!window.ethereum)return msg("Open in wallet browser first.");
+  await window.ethereum.request({method:"wallet_watchAsset",params:{type:"ERC20",options:{address:BARS[i].a,symbol:BARS[i].s.replace("/",""),decimals:18}}});
+}
+render();
+</script>
+</body>
+</html>
